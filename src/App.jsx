@@ -1,11 +1,24 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
-import Login from './components/Login';
-import Signup from './components/Signup';
-import Profile from './components/Profile';
+import Login from './pages/Login';
+import Signup from './pages/Signup';
+import Profile from './pages/Profile';
 import { Container, Row, Col, Spinner } from 'react-bootstrap';
 import './App.css';
+import MainTemplate from './components/Dashboard';
+import Signout from './components/Signout';
+import MainGrid from './components/MainGrid';
+import CitiesPage from './pages/CitiesPage';
+import EmployeesPage from './pages/EmployeesPage';
+import GroupsPage from './pages/GroupsPage';
+import DialogsProvider from './hooks/useDialogs/DialogsProvider';
+import NotificationsProvider from './hooks/useNotifications/NotificationsProvider';
+
+import ShiftsPage from './pages/ShiftsPage';
+import AttendancePage from './pages/AttendancePage';
+import EmployeesLoader from './components/EmployeesLoader';
+
 
 // Компонент для главной страницы с редиректом
 const Home = () => {
@@ -27,7 +40,7 @@ const Home = () => {
   }
 
   return isAuthenticated ? (
-    <Navigate to="/profile" replace />
+    <Navigate to="/" replace />
   ) : (
     <Navigate to="/login" replace />
   );
@@ -36,24 +49,55 @@ const Home = () => {
 function App() {
   return (
     <AuthProvider>
-      <Router>
-        <div className="app">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute>
-                  <Profile />
-                </ProtectedRoute>
-              }
-            />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </div>
-      </Router>
+      <DialogsProvider>
+        <NotificationsProvider>
+          <EmployeesLoader />
+          <Router>
+            <div className="app">
+              <Routes>
+                <Route 
+                  path="/" 
+                  element={
+                    <MainTemplate>
+                      <MainGrid />
+                    </MainTemplate>
+                  } 
+                />
+                <Route path="/login" element={<Login />} />
+                <Route path="/signup" element={<Signup />} />
+                <Route path="/signout" element={<Signout />} />
+                <Route path="/dict/cities" element={<CitiesPage />} />
+                <Route path="/dict/employees" element={<EmployeesPage />} />
+                <Route path="/dict/groups" element={<GroupsPage />} />
+                <Route path="/dict/shifts" element={<ShiftsPage />} />
+                <Route path="/attendance" element={<AttendancePage />} />
+                <Route 
+                  path="/analytics" 
+                  element={
+                    <ProtectedRoute>
+                      <MainTemplate>
+                        {/* Контент страницы Analytics */}
+                        <div>Analytics Page Content</div>
+                      </MainTemplate>
+                    </ProtectedRoute>
+                  } 
+                />
+                <Route
+                  path="/profile"
+                  element={
+                    <ProtectedRoute>
+                      <MainTemplate>
+                        <Profile />
+                      </MainTemplate>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </div>
+          </Router>
+        </NotificationsProvider>
+      </DialogsProvider>
     </AuthProvider>
   );
 }
