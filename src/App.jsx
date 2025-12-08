@@ -18,6 +18,14 @@ import NotificationsProvider from './hooks/useNotifications/NotificationsProvide
 import ShiftsPage from './pages/ShiftsPage';
 import AttendancePage from './pages/AttendancePage';
 import EmployeesLoader from './components/EmployeesLoader';
+import EmployeeCreate from './components/EmployeeCreate';
+import EmployeeEdit from './components/EmployeeEdit';
+import GroupCreate from './components/GroupCreate';
+import GroupEdit from './components/GroupEdit';
+import ShiftCreate from './components/ShiftCreate';
+import ShiftEdit from './components/ShiftEdit';
+import CityCreate from './components/CityCreate';
+import CityEdit from './components/CityEdit';
 
 
 // Компонент для главной страницы с редиректом
@@ -67,9 +75,73 @@ function App() {
                 <Route path="/signup" element={<Signup />} />
                 <Route path="/signout" element={<Signout />} />
                 <Route path="/dict/cities" element={<CitiesPage />} />
+                <Route 
+                  path="/dict/cities/new" 
+                  element={
+                    <MainTemplate>
+                      <CityCreate />
+                    </MainTemplate>
+                  } 
+                />
+                <Route 
+                  path="/dict/cities/:cityId/edit" 
+                  element={
+                    <MainTemplate>
+                      <CityEdit />
+                    </MainTemplate>
+                  } 
+                />
                 <Route path="/dict/employees" element={<EmployeesPage />} />
+                <Route 
+                  path="/dict/employees/new" 
+                  element={
+                    <MainTemplate>
+                      <EmployeeCreate />
+                    </MainTemplate>
+                  } 
+                />
+                <Route 
+                  path="/dict/employees/:employeeId/edit" 
+                  element={
+                    <MainTemplate>
+                      <EmployeeEdit />
+                    </MainTemplate>
+                  } 
+                />
                 <Route path="/dict/groups" element={<GroupsPage />} />
+                <Route 
+                  path="/dict/groups/new" 
+                  element={
+                    <MainTemplate>
+                      <GroupCreate />
+                    </MainTemplate>
+                  } 
+                />
+                <Route 
+                  path="/dict/groups/:groupId/edit" 
+                  element={
+                    <MainTemplate>
+                      <GroupEdit />
+                    </MainTemplate>
+                  } 
+                />
                 <Route path="/dict/shifts" element={<ShiftsPage />} />
+                <Route 
+                  path="/dict/shifts/new" 
+                  element={
+                    <MainTemplate>
+                      <ShiftCreate />
+                    </MainTemplate>
+                  } 
+                />
+                <Route 
+                  path="/dict/shifts/:shiftId/edit" 
+                  element={
+                    <MainTemplate>
+                      <ShiftEdit />
+                    </MainTemplate>
+                  } 
+                />
                 <Route path="/attendance" element={<AttendancePage />} />
                 <Route 
                   path="/analytics" 

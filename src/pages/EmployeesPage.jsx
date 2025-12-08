@@ -1,10 +1,10 @@
 import MainTemplate from '../components/Dashboard';
-import CRUDTableEmployees from '../components/CRUDTableEmployees';
+import EmployeeList from '../components/EmployeeList';
 
 export default function EmployeesPage(props) {
   return (
     <MainTemplate {...props}>
-      <CRUDTableEmployees />
+      <EmployeeList />
     </MainTemplate>
   );
 }
