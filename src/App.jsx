@@ -26,6 +26,7 @@ import ShiftCreate from './components/ShiftCreate';
 import ShiftEdit from './components/ShiftEdit';
 import CityCreate from './components/CityCreate';
 import CityEdit from './components/CityEdit';
+import Test from './components/Test';
 
 
 // Компонент для главной страницы с редиректом
@@ -105,6 +106,14 @@ function App() {
                   element={
                     <MainTemplate>
                       <EmployeeEdit />
+                    </MainTemplate>
+                  } 
+                />
+                <Route 
+                  path="/dict/test" 
+                  element={
+                    <MainTemplate>
+                      <Test />
                     </MainTemplate>
                   } 
                 />

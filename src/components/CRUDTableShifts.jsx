@@ -70,6 +70,13 @@ const CRUDTableShifts = () => {
     navigate('/dict/shifts/new');
   }, [navigate]);
 
+  const handleRowClick = React.useCallback(
+    ({ row }) => {
+      navigate(`/dict/shifts/${row.id}/edit`);
+    },
+    [navigate],
+  );
+
   const handleRowEdit = React.useCallback(
     (shift) => () => {
       navigate(`/dict/shifts/${shift.id}/edit`);
@@ -140,8 +147,8 @@ const CRUDTableShifts = () => {
       {
         field: 'actions',
         type: 'actions',
-        headerName: 'Действия',
-        width: 120,
+        flex: 1,
+        align: 'right',
         getActions: ({ row }) => [
           <GridActionsCellItem
             key="edit-item"
@@ -171,7 +178,7 @@ const CRUDTableShifts = () => {
         <Stack direction="row" alignItems="center" spacing={1}>
           <Tooltip title="Обновить данные" placement="right" enterDelay={1000}>
             <div>
-              <IconButton size="small" aria-label="refresh" onClick={handleRefresh} disabled={isLoading}>
+              <IconButton size="small" aria-label="refresh" onClick={handleRefresh}>
                 <RefreshIcon />
               </IconButton>
             </div>
@@ -180,7 +187,6 @@ const CRUDTableShifts = () => {
             variant="contained"
             onClick={handleCreateClick}
             startIcon={<AddIcon />}
-            disabled={isLoading}
           >
             Создать
           </Button>
@@ -200,8 +206,9 @@ const CRUDTableShifts = () => {
             pagination
             sortingMode="client"
             filterMode="client"
-            paginationMode="client"
+            paginationMode="server"
             disableRowSelectionOnClick
+            onRowClick={handleRowClick}
             loading={isLoading}
             initialState={{
               pagination: { paginationModel: { pageSize: INITIAL_PAGE_SIZE } },
@@ -216,6 +223,9 @@ const CRUDTableShifts = () => {
                 {
                   outline: 'none',
                 },
+              [`& .${gridClasses.row}:hover`]: {
+                cursor: 'pointer',
+              },
             }}
             slotProps={{
               loadingOverlay: {
@@ -224,30 +234,6 @@ const CRUDTableShifts = () => {
               },
               baseIconButton: {
                 size: 'small',
-              },
-              basePopper: {
-                placement: 'bottom-start',
-                disablePortal: false,
-                modifiers: [
-                  {
-                    name: 'offset',
-                    options: {
-                      offset: [0, -4],
-                    },
-                  },
-                  {
-                    name: 'preventOverflow',
-                    enabled: true,
-                    options: {
-                      boundary: 'clippingParents',
-                      padding: 8,
-                    },
-                  },
-                  {
-                    name: 'flip',
-                    enabled: true,
-                  },
-                ],
               },
             }}
           />

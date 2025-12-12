@@ -70,6 +70,13 @@ const CRUDTableGroups = () => {
     navigate('/dict/groups/new');
   }, [navigate]);
 
+  const handleRowClick = React.useCallback(
+    ({ row }) => {
+      navigate(`/dict/groups/${row.id}/edit`);
+    },
+    [navigate],
+  );
+
   const handleRowEdit = React.useCallback(
     (group) => () => {
       navigate(`/dict/groups/${group.id}/edit`);
@@ -138,8 +145,8 @@ const CRUDTableGroups = () => {
       {
         field: 'actions',
         type: 'actions',
-        headerName: 'Действия',
-        width: 120,
+        flex: 1,
+        align: 'right',
         getActions: ({ row }) => [
           <GridActionsCellItem
             key="edit-item"
@@ -169,7 +176,7 @@ const CRUDTableGroups = () => {
         <Stack direction="row" alignItems="center" spacing={1}>
           <Tooltip title="Обновить данные" placement="right" enterDelay={1000}>
             <div>
-              <IconButton size="small" aria-label="refresh" onClick={handleRefresh} disabled={isLoading}>
+              <IconButton size="small" aria-label="refresh" onClick={handleRefresh}>
                 <RefreshIcon />
               </IconButton>
             </div>
@@ -178,7 +185,6 @@ const CRUDTableGroups = () => {
             variant="contained"
             onClick={handleCreateClick}
             startIcon={<AddIcon />}
-            disabled={isLoading}
           >
             Создать
           </Button>
@@ -198,8 +204,9 @@ const CRUDTableGroups = () => {
             pagination
             sortingMode="client"
             filterMode="client"
-            paginationMode="client"
+            paginationMode="server"
             disableRowSelectionOnClick
+            onRowClick={handleRowClick}
             loading={isLoading}
             initialState={{
               pagination: { paginationModel: { pageSize: INITIAL_PAGE_SIZE } },
@@ -214,6 +221,9 @@ const CRUDTableGroups = () => {
                 {
                   outline: 'none',
                 },
+              [`& .${gridClasses.row}:hover`]: {
+                cursor: 'pointer',
+              },
             }}
             slotProps={{
               loadingOverlay: {
@@ -222,30 +232,6 @@ const CRUDTableGroups = () => {
               },
               baseIconButton: {
                 size: 'small',
-              },
-              basePopper: {
-                placement: 'bottom-start',
-                disablePortal: false,
-                modifiers: [
-                  {
-                    name: 'offset',
-                    options: {
-                      offset: [0, -4],
-                    },
-                  },
-                  {
-                    name: 'preventOverflow',
-                    enabled: true,
-                    options: {
-                      boundary: 'clippingParents',
-                      padding: 8,
-                    },
-                  },
-                  {
-                    name: 'flip',
-                    enabled: true,
-                  },
-                ],
               },
             }}
           />

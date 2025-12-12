@@ -22,9 +22,12 @@ function ButtonField(props) {
       ? parsedFormat
       : pickerContext.value.format(pickerContext.fieldFormat);
 
+  // Убираем slotProps и inputRef из forwardedProps, так как они не должны попадать в DOM
+  const { slotProps, inputRef, ...buttonProps } = forwardedProps || {};
+
   return (
     <Button
-      {...forwardedProps}
+      {...buttonProps}
       variant="outlined"
       ref={handleRef}
       size="small"

@@ -6,7 +6,7 @@ import apiClient from './auth';
 export const citiesAPI = {
   /**
    * Получить все города
-   * @returns {Promise<Array<{id: number, name: string, gmtTimezone: string}>>}
+   * @returns {Promise<Array<{id: number, name: string, timezone: string}>>}
    */
   getAll: async () => {
     const response = await apiClient.get('/cities');
@@ -16,7 +16,7 @@ export const citiesAPI = {
   /**
    * Получить город по ID
    * @param {number} id - ID города
-   * @returns {Promise<{id: number, name: string, gmtTimezone: string}>}
+   * @returns {Promise<{id: number, name: string, timezone: string}>}
    */
   getById: async (id) => {
     const response = await apiClient.get(`/cities/${id}`);
@@ -25,8 +25,8 @@ export const citiesAPI = {
 
   /**
    * Создать новый город
-   * @param {{name: string, gmtTimezone: string}} cityData - Данные города
-   * @returns {Promise<{id: number, name: string, gmtTimezone: string}>}
+   * @param {{name: string, timezone: string}} cityData - Данные города
+   * @returns {Promise<{id: number, name: string, timezone: string}>}
    */
   create: async (cityData) => {
     const response = await apiClient.post('/cities', cityData);
@@ -36,8 +36,8 @@ export const citiesAPI = {
   /**
    * Обновить город
    * @param {number} id - ID города
-   * @param {{name: string, gmtTimezone: string}} cityData - Данные города
-   * @returns {Promise<{id: number, name: string, gmtTimezone: string}>}
+  * @param {{name: string, timezone: string}} cityData - Данные города
+   * @returns {Promise<{id: number, name: string, timezone: string}>}
    */
   update: async (id, cityData) => {
     const response = await apiClient.put(`/cities/${id}`, cityData);

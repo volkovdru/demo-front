@@ -2,9 +2,10 @@ import * as React from 'react';
 import PropTypes from 'prop-types';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import CssBaseline from '@mui/material/CssBaseline';
 import FormControl from '@mui/material/FormControl';
 import FormHelperText from '@mui/material/FormHelperText';
-import Grid from '@mui/material/Grid';
+import FormLabel from '@mui/material/FormLabel';
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
@@ -16,7 +17,13 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
-
+import AppTheme from '../shared-theme/AppTheme';
+import {
+  dataGridCustomizations,
+  datePickersCustomizations,
+  sidebarCustomizations,
+  formInputCustomizations,
+} from './theme/customizations';
 // Форматирование времени без секунд (HH:mm:ss -> HH:mm)
 const formatTime = (time) => {
   if (!time) return '';
@@ -95,162 +102,206 @@ function EmployeeForm(props) {
     navigate(backButtonPath ?? '/dict/employees');
   }, [navigate, backButtonPath]);
 
+  const themeComponents = {
+    ...dataGridCustomizations,
+    ...datePickersCustomizations,
+    ...sidebarCustomizations,
+    ...formInputCustomizations,
+  }
   return (
-    <Box
-      component="form"
-      onSubmit={handleSubmit}
-      noValidate
-      autoComplete="off"
-      onReset={handleReset}
-      sx={{ width: '100%' }}
-    >
-      <Grid container spacing={2} sx={{ mb: 2, width: '100%' }}>
-        <Grid item xs={12} sm={6} sx={{ display: 'flex' }}>
-          <TextField
-            value={formValues.firstName ?? ''}
-            onChange={handleTextFieldChange}
-            name="firstName"
-            label="Имя"
-            error={!!formErrors.firstName}
-            helperText={formErrors.firstName ?? ' '}
-            fullWidth
-            required
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} sx={{ display: 'flex' }}>
-          <TextField
-            value={formValues.lastName ?? ''}
-            onChange={handleTextFieldChange}
-            name="lastName"
-            label="Фамилия"
-            error={!!formErrors.lastName}
-            helperText={formErrors.lastName ?? ' '}
-            fullWidth
-            required
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} sx={{ display: 'flex' }}>
+    <AppTheme {...props} themeComponents={themeComponents}>
+      <CssBaseline enableColorScheme />
+      <Box
+        component="form"
+        onSubmit={handleSubmit}
+        noValidate
+        autoComplete="off"
+        onReset={handleReset}
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          width: '100%',
+          gap: 2,
+        }}
+      >
+        <Box sx={{ display: 'flex', gap: 2 }}>
+          <FormControl sx={{ flex: 1 }}>
+            <FormLabel htmlFor="firstName">Имя</FormLabel>
+            <TextField
+              value={formValues.firstName ?? ''}
+              onChange={handleTextFieldChange}
+              name="firstName"
+              id="firstName"
+              type="text"
+              placeholder="Иван"
+              autoComplete="given-name"
+              error={!!formErrors.firstName}
+              helperText={formErrors.firstName}
+              fullWidth
+              required
+              variant="outlined"
+              color={formErrors.firstName ? 'error' : 'primary'}
+              disabled={isSubmitting}
+            />
+          </FormControl>
+          <FormControl sx={{ flex: 1 }}>
+            <FormLabel htmlFor="lastName">Фамилия</FormLabel>
+            <TextField
+              value={formValues.lastName ?? ''}
+              onChange={handleTextFieldChange}
+              name="lastName"
+              id="lastName"
+              type="text"
+              placeholder="Иванов"
+              autoComplete="family-name"
+              error={!!formErrors.lastName}
+              helperText={formErrors.lastName}
+              fullWidth
+              required
+              variant="outlined"
+              color={formErrors.lastName ? 'error' : 'primary'}
+              disabled={isSubmitting}
+            />
+          </FormControl>
+        </Box>
+        <FormControl>
+          <FormLabel htmlFor="middleName">Отчество</FormLabel>
           <TextField
             value={formValues.middleName ?? ''}
             onChange={handleTextFieldChange}
             name="middleName"
-            label="Отчество"
+            id="middleName"
+            type="text"
+            placeholder="Иванович"
+            autoComplete="additional-name"
             error={!!formErrors.middleName}
-            helperText={formErrors.middleName ?? ' '}
+            helperText={formErrors.middleName}
             fullWidth
+            variant="outlined"
+            color={formErrors.middleName ? 'error' : 'primary'}
+            disabled={isSubmitting}
           />
-        </Grid>
-        <Grid item xs={12} sm={6} sx={{ display: 'flex' }}>
+        </FormControl>
+        <FormControl>
+          <FormLabel htmlFor="birthDate">Дата рождения</FormLabel>
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <DatePicker
               value={formValues.birthDate ? dayjs(formValues.birthDate) : null}
               onChange={handleDateFieldChange('birthDate')}
               name="birthDate"
-              label="Дата рождения"
               maxDate={dayjs()}
               slotProps={{
                 textField: {
+                  id: 'birthDate',
                   error: !!formErrors.birthDate,
-                  helperText: formErrors.birthDate ?? ' ',
+                  helperText: formErrors.birthDate,
                   fullWidth: true,
                   required: true,
+                  variant: 'outlined',
+                  color: formErrors.birthDate ? 'error' : 'primary',
+                  disabled: isSubmitting,
                 },
               }}
             />
           </LocalizationProvider>
-        </Grid>
-        <Grid item xs={12} sm={6} sx={{ display: 'flex' }}>
+        </FormControl>
+        <FormControl>
+          <FormLabel htmlFor="position">Должность</FormLabel>
           <TextField
             value={formValues.position ?? ''}
             onChange={handleTextFieldChange}
             name="position"
-            label="Должность"
+            id="position"
+            type="text"
+            placeholder="Менеджер"
             error={!!formErrors.position}
-            helperText={formErrors.position ?? ' '}
+            helperText={formErrors.position}
             fullWidth
             required
+            variant="outlined"
+            color={formErrors.position ? 'error' : 'primary'}
+            disabled={isSubmitting}
           />
-        </Grid>
-        <Grid item xs={12} sm={6} sx={{ display: 'flex' }}>
-          <FormControl error={!!formErrors.groupId} fullWidth>
-            <InputLabel id="employee-group-label">Группа</InputLabel>
-            <Select
-              value={formValues.groupId ?? ''}
-              onChange={handleSelectFieldChange}
-              labelId="employee-group-label"
-              name="groupId"
-              label="Группа"
-              fullWidth
-            >
-              <MenuItem value="">Не выбрано</MenuItem>
-              {groups.map((group) => {
-                const groupShifts = group.shiftIds
-                  ? group.shiftIds
-                      .map((shiftId) => shifts.find((s) => s.id === shiftId))
-                      .filter(Boolean)
-                  : [];
-                
-                let timeRange = '';
-                if (groupShifts.length > 0) {
-                  const times = groupShifts
-                    .filter((shift) => shift.startTime && shift.endTime)
-                    .map((shift) => `${formatTime(shift.startTime)} - ${formatTime(shift.endTime)}`)
-                    .join(', ');
-                  if (times) {
-                    timeRange = ` (${times})`;
-                  }
+        </FormControl>
+        <FormControl error={!!formErrors.groupId} fullWidth>
+          <FormLabel htmlFor="employee-group-select">Группа</FormLabel>
+          <Select
+            value={formValues.groupId ?? ''}
+            onChange={handleSelectFieldChange}
+            id="employee-group-select"
+            name="groupId"
+            fullWidth
+            variant="outlined"
+            disabled={isSubmitting}
+          >
+            <MenuItem value="">Не выбрано</MenuItem>
+            {groups.map((group) => {
+              const groupShifts = group.shiftIds
+                ? group.shiftIds
+                    .map((shiftId) => shifts.find((s) => s.id === shiftId))
+                    .filter(Boolean)
+                : [];
+              
+              let timeRange = '';
+              if (groupShifts.length > 0) {
+                const times = groupShifts
+                  .filter((shift) => shift.startTime && shift.endTime)
+                  .map((shift) => `${formatTime(shift.startTime)} - ${formatTime(shift.endTime)}`)
+                  .join(', ');
+                if (times) {
+                  timeRange = ` (${times})`;
                 }
-                
-                return (
-                  <MenuItem key={group.id} value={group.id}>
-                    {group.name}{timeRange}
-                  </MenuItem>
-                );
-              })}
-            </Select>
-            <FormHelperText>{formErrors.groupId ?? ' '}</FormHelperText>
-          </FormControl>
-        </Grid>
-        <Grid item xs={12} sm={6} sx={{ display: 'flex' }}>
-          <FormControl error={!!formErrors.cityId} fullWidth>
-            <InputLabel id="employee-city-label">Город</InputLabel>
-            <Select
-              value={formValues.cityId ?? ''}
-              onChange={handleSelectFieldChange}
-              labelId="employee-city-label"
-              name="cityId"
-              label="Город"
-              fullWidth
-            >
-              <MenuItem value="">Не выбрано</MenuItem>
-              {cities.map((city) => (
-                <MenuItem key={city.id} value={city.id}>
-                  {city.name}
+              }
+              
+              return (
+                <MenuItem key={group.id} value={group.id}>
+                  {group.name}{timeRange}
                 </MenuItem>
-              ))}
-            </Select>
-            <FormHelperText>{formErrors.cityId ?? ' '}</FormHelperText>
-          </FormControl>
-        </Grid>
-      </Grid>
-      <Stack direction="row" spacing={2} justifyContent="space-between">
-        <Button
-          variant="contained"
-          startIcon={<ArrowBackIcon />}
-          onClick={handleBack}
-        >
-          Назад
-        </Button>
-        <Button
-          type="submit"
-          variant="contained"
-          size="large"
-          disabled={isSubmitting}
-        >
-          {submitButtonLabel}
-        </Button>
-      </Stack>
-    </Box>
+              );
+            })}
+          </Select>
+          <FormHelperText>{formErrors.groupId}</FormHelperText>
+        </FormControl>
+        <FormControl error={!!formErrors.cityId} fullWidth>
+          <FormLabel htmlFor="employee-city-select">Город</FormLabel>
+          <Select
+            value={formValues.cityId ?? ''}
+            onChange={handleSelectFieldChange}
+            id="employee-city-select"
+            name="cityId"
+            fullWidth
+            variant="outlined"
+            disabled={isSubmitting}
+          >
+            <MenuItem value="">Не выбрано</MenuItem>
+            {cities.map((city) => (
+              <MenuItem key={city.id} value={city.id}>
+                {city.name}
+              </MenuItem>
+            ))}
+          </Select>
+          <FormHelperText>{formErrors.cityId}</FormHelperText>
+        </FormControl>
+        <Stack direction="row" spacing={2} justifyContent="space-between">
+          <Button
+            variant="contained"
+            startIcon={<ArrowBackIcon />}
+            onClick={handleBack}
+            disabled={isSubmitting}
+          >
+            Назад
+          </Button>
+          <Button
+            type="submit"
+            variant="contained"
+            size="large"
+            disabled={isSubmitting}
+          >
+            {submitButtonLabel}
+          </Button>
+        </Stack>
+      </Box>
+    </AppTheme>
   );
 }
 

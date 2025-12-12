@@ -29,6 +29,7 @@ const mainListItems = [
       { text: 'Сотрудники', path: '/dict/employees' },
       { text: 'Группы', path: '/dict/groups' },
       { text: 'Смены', path: '/dict/shifts' },
+      { text: 'Тест', path: '/dict/test' },
     ],
   },
   {

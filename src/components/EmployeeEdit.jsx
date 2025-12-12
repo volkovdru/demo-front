@@ -209,7 +209,7 @@ export default function EmployeeEdit() {
           }}
         >
           <CircularProgress />
-        </Box>
+        </Box> 
       );
     }
     if (error) {

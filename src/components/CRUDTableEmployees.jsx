@@ -285,6 +285,13 @@ const CRUDTableEmployees = () => {
   const dialogs = useDialogs();
   const notifications = useNotifications();
 
+  const [paginationModel, setPaginationModel] = React.useState({
+    page: 0,
+    pageSize: INITIAL_PAGE_SIZE,
+  });
+  const [filterModel, setFilterModel] = React.useState({ items: [] });
+  const [sortModel, setSortModel] = React.useState([]);
+
   const [rowsState, setRowsState] = React.useState({
     rows: [],
     rowCount: 0,
@@ -302,9 +309,49 @@ const CRUDTableEmployees = () => {
 
     try {
       const employees = await employeesAPI.getAll();
+      
+      // Применяем сортировку на клиенте
+      let sortedEmployees = [...employees];
+      if (sortModel.length > 0) {
+        const sort = sortModel[0];
+        sortedEmployees.sort((a, b) => {
+          const aValue = a[sort.field];
+          const bValue = b[sort.field];
+          const comparison = aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
+          return sort.sort === 'desc' ? -comparison : comparison;
+        });
+      }
+
+      // Применяем фильтрацию на клиенте
+      let filteredEmployees = sortedEmployees;
+      if (filterModel.items && filterModel.items.length > 0) {
+        filteredEmployees = sortedEmployees.filter((row) => {
+          return filterModel.items.every((filter) => {
+            const value = row[filter.field];
+            const filterValue = filter.value;
+            
+            if (filter.operator === 'contains') {
+              return String(value).toLowerCase().includes(String(filterValue).toLowerCase());
+            }
+            if (filter.operator === 'equals') {
+              return String(value) === String(filterValue);
+            }
+            if (filter.operator === 'startsWith') {
+              return String(value).toLowerCase().startsWith(String(filterValue).toLowerCase());
+            }
+            return true;
+          });
+        });
+      }
+
+      // Применяем пагинацию
+      const start = paginationModel.page * paginationModel.pageSize;
+      const end = start + paginationModel.pageSize;
+      const paginatedEmployees = filteredEmployees.slice(start, end);
+
       setRowsState({
-        rows: employees,
-        rowCount: employees.length,
+        rows: paginatedEmployees,
+        rowCount: filteredEmployees.length,
       });
     } catch (err) {
       const errorMessage =
@@ -317,11 +364,34 @@ const CRUDTableEmployees = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [notifications]);
+  }, [paginationModel, sortModel, filterModel, notifications]);
 
   React.useEffect(() => {
     loadData();
   }, [loadData]);
+
+  const handlePaginationModelChange = React.useCallback(
+    (model) => {
+      setPaginationModel(model);
+    },
+    [],
+  );
+
+  const handleFilterModelChange = React.useCallback(
+    (model) => {
+      setFilterModel(model);
+      setPaginationModel((prev) => ({ ...prev, page: 0 }));
+    },
+    [],
+  );
+
+  const handleSortModelChange = React.useCallback(
+    (model) => {
+      setSortModel(model);
+      setPaginationModel((prev) => ({ ...prev, page: 0 }));
+    },
+    [],
+  );
 
   const handleRefresh = React.useCallback(() => {
     if (!isLoading) {
@@ -333,6 +403,14 @@ const CRUDTableEmployees = () => {
     setEditingEmployee(null);
     setDialogOpen(true);
   }, []);
+
+  const handleRowClick = React.useCallback(
+    ({ row }) => {
+      setEditingEmployee(row);
+      setDialogOpen(true);
+    },
+    [],
+  );
 
   const handleRowEdit = React.useCallback(
     (employee) => () => {
@@ -409,6 +487,13 @@ const CRUDTableEmployees = () => {
     [dialogs, notifications, loadData]
   );
 
+  const initialState = React.useMemo(
+    () => ({
+      pagination: { paginationModel: { pageSize: INITIAL_PAGE_SIZE } },
+    }),
+    [],
+  );
+
   const columns = React.useMemo(
     () => [
       {
@@ -456,8 +541,8 @@ const CRUDTableEmployees = () => {
       {
         field: 'actions',
         type: 'actions',
-        headerName: 'Действия',
-        width: 120,
+        flex: 1,
+        align: 'right',
         getActions: ({ row }) => [
           <GridActionsCellItem
             key="edit-item"
@@ -505,15 +590,21 @@ const CRUDTableEmployees = () => {
           rowCount={rowsState.rowCount}
           columns={columns}
           pagination
-          paginationMode="client"
           sortingMode="client"
           filterMode="client"
+          paginationMode="server"
+          paginationModel={paginationModel}
+          onPaginationModelChange={handlePaginationModelChange}
+          sortModel={sortModel}
+          onSortModelChange={handleSortModelChange}
+          filterModel={filterModel}
+          onFilterModelChange={handleFilterModelChange}
           disableRowSelectionOnClick
+          onRowClick={handleRowClick}
           loading={isLoading}
-          pageSizeOptions={[5, INITIAL_PAGE_SIZE, 25, 50]}
-          initialState={{
-            pagination: { paginationModel: { pageSize: INITIAL_PAGE_SIZE } },
-          }}
+          initialState={initialState}
+          showToolbar
+          pageSizeOptions={[5, INITIAL_PAGE_SIZE, 25]}
           sx={{
             [`& .${gridClasses.columnHeader}, & .${gridClasses.cell}`]: {
               outline: 'transparent',
@@ -521,6 +612,9 @@ const CRUDTableEmployees = () => {
             [`& .${gridClasses.columnHeader}:focus-within, & .${gridClasses.cell}:focus-within`]:
               {
                 outline: 'none',
+              },
+            [`& .${gridClasses.row}:hover`]: {
+              cursor: 'pointer',
               },
           }}
           slotProps={{
